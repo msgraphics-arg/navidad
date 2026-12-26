@@ -8,7 +8,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#12041f">
 <title>Sorteo Navideño · Red Mayu</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Mountains+of+Christmas:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Mountains+of+Christmas:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--black:#12041f;--card:#1f0a33;--line:#4a2a70;--red:#D61F8F;--red-light:#FF6AC8;--white:#F5F5F5;--gray:#9a9a9a;--green:#C4B5FD;--gold:#f5c542}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -93,6 +93,42 @@ input:focus,select:focus{outline:none;border-color:var(--red)}
 .empty{color:var(--gray);text-align:center;font-size:13px;padding:16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2f1550;border:1px solid var(--red);padding:10px 16px;border-radius:10px;font-size:13px;z-index:99;max-width:90%}
 .toast.err{background:#5a0f45}
+/* ===== BOLILLERO: los números giran y se frenan en el ganador ===== */
+.bol{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;
+  background:radial-gradient(circle at 50% 20%,#5b0f7a 0%,#2a0640 45%,#0d0218 100%);overflow:hidden}
+.bol canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bol .b-pr{position:relative;font-family:'Mountains of Christmas',cursive;font-weight:700;font-size:clamp(30px,9vw,52px);color:#FFD84D;text-shadow:0 0 16px rgba(255,216,77,.7),0 3px 0 #8a4b00;line-height:1}
+.bol .b-sub{position:relative;color:#f1c8ff;font-weight:800;letter-spacing:3px;font-size:12px;margin:8px 0 22px;text-transform:uppercase}
+.bol .reels{position:relative;display:flex;gap:8px;justify-content:center;margin-bottom:22px}
+.bol .reel{width:clamp(56px,17vw,84px);height:clamp(86px,26vw,126px);display:flex;align-items:center;justify-content:center;border-radius:16px;
+  background:linear-gradient(180deg,#ff6fcf,#c01886 55%,#7a0f57);border:3px solid #ffe680;box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.35);
+  font-family:'Space Mono',monospace;font-weight:700;font-size:clamp(40px,13vw,66px);color:#fff;text-shadow:0 3px 8px rgba(60,0,40,.8)}
+.bol .reel.fix{animation:pop .45s ease-out;background:linear-gradient(180deg,#FFE680,#F5B800);color:#3b0a52;text-shadow:none;box-shadow:0 0 26px rgba(255,216,77,.9),0 8px 22px rgba(0,0,0,.55)}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.22)}100%{transform:scale(1)}}
+.bol .b-card{position:relative;width:100%;max-width:440px;border-radius:20px;padding:18px 8px 16px;border:2px solid #ff8fdc;
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(124,58,237,.5));box-shadow:0 0 34px rgba(255,63,176,.55),0 12px 30px rgba(0,0,0,.6);
+  opacity:0;transform:translateY(26px) scale(.94);transition:all .7s cubic-bezier(.2,.9,.3,1.2)}
+.bol .b-card.show{opacity:1;transform:none}
+.bol .b-card .m,.resu .rm{font-family:'Inter',sans-serif;font-weight:900;letter-spacing:-1px;line-height:1;white-space:nowrap;color:#fff;-webkit-text-stroke:5px #b3127a;paint-order:stroke fill;text-shadow:0 0 14px #ff3fb0,0 0 32px #ff3fb0,0 0 64px #ff1a9c,0 4px 0 #5a0b46}
+.bol .b-card .m{font-size:90px;display:block}
+.bol .b-card .w{margin-top:10px;font-size:clamp(26px,8.5vw,40px);font-weight:800;color:#fff;text-shadow:0 2px 8px #000;word-break:break-all;line-height:1.1}
+.bol .b-card .a{font-family:'Space Mono',monospace;font-size:12px;color:#f1c8ff;margin-top:6px}
+/* ===== RESUMEN FINAL: pop-up con los 3 ganadores ===== */
+.resu{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,2,22,.9);opacity:0;transition:opacity .6s}
+.resu.show{opacity:1}
+.resu .rbox{width:100%;max-width:440px;max-height:96vh;overflow:auto;border-radius:22px;padding:18px 12px 16px;text-align:center;border:2px solid #ff8fdc;
+  background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(124,58,237,.55)),#1a0430;box-shadow:0 0 40px rgba(255,63,176,.55),0 14px 34px rgba(0,0,0,.65);transform:scale(.92);transition:transform .6s cubic-bezier(.2,.9,.3,1.2)}
+.resu.show .rbox{transform:none}
+.resu .rt{font-weight:900;letter-spacing:3px;font-size:13px;color:#FFD84D;text-transform:uppercase;margin-bottom:6px}
+.resu .rg{padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.18)}
+.resu .rg:last-of-type{border:0}
+.resu .rp{font-size:11px;font-weight:800;letter-spacing:2px;color:#f1c8ff;text-transform:uppercase;margin-bottom:4px}
+.resu .rm{display:block;font-size:60px}
+.resu .rn{margin-top:6px;font-size:clamp(22px,7vw,30px);font-weight:800;color:#fff;word-break:break-all;line-height:1.1}
+.resu .ra{font-family:'Space Mono',monospace;font-size:12px;color:#f1c8ff;margin-top:4px}
+.resu .btn{margin-top:12px}
+.bol .btn{position:relative;margin-top:18px;max-width:420px;opacity:0;transition:opacity .5s}
+.bol .btn.show{opacity:1}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
 .mbox{background:var(--card);border:2px solid var(--red);border-radius:18px;padding:22px;width:100%;max-width:420px;text-align:center}
 .mbox .pr{color:var(--gold);font-weight:800;letter-spacing:1px;text-transform:uppercase;font-size:14px}
@@ -255,6 +291,7 @@ h2{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#fff;margi
         <h2>Sorteo en vivo</h2>
         <div id="winList"></div>
         <button class="btn" id="btnSortear">SORTEAR</button>
+        <div id="revelarBox"></div>
         <button class="btn sec" id="btnPublicar">📢 Publicar ganadores en la web</button>
         <div class="hint" id="pubEstado"></div>
       </div>
@@ -342,7 +379,7 @@ function tick() {
   $('cdM').textContent = p2(Math.floor(s % 3600 / 60));
   $('cdS').textContent = p2(s % 60);
 }
-tick(); const tm = setInterval(tick, 1000);
+const tm = setInterval(tick, 1000); tick();
 
 
 /* el monto se agranda hasta ocupar todo el ancho disponible del banner */
@@ -732,13 +769,23 @@ $('btnSorteoEntrar').onclick = async () => {
   } catch (e) { $('sorteoMsg').textContent = 'No se pudo conectar'; }
   finally { $('btnSorteoEntrar').disabled = false; }
 };
+// Se sortea del último premio al primero (3° → 2° → 1°); los ya asignados se saltean
+function siguienteOrden() {
+  const usados = {}; ganadores.forEach(g => { usados[g.orden] = 1; });
+  const nP = (CFG && CFG.premios) ? CFG.premios.length : 4, nS = (CFG && CFG.suplentes) || 0;
+  for (let o = nP; o >= 1; o--) if (!usados[o]) return o;
+  for (let o = nP + 1; o <= nP + nS; o++) if (!usados[o]) return o;
+  return 0;
+}
 function pintarGanadores(r) {
   ganadores = r.lista || [];
   $('winList').innerHTML = ganadores.length ? ganadores.map(g =>
     '<div class="win' + (g.tipo === 'suplente' ? ' sup' : '') + '"><span><b>' + esc(g.premio) + '</b><br>' + esc(g.usuario) + ' · @' + esc(g.nombre) + '</span><b>#' + n4(g.numero) + '</b></div>').join('') : '<div class="empty">Todavía no se sorteó nada</div>';
-  const total = ((CFG && CFG.premios) ? CFG.premios.length : 3) + ((CFG && CFG.suplentes) || 0);
-  $('btnSortear').disabled = ganadores.length >= total;
-  $('btnSortear').textContent = ganadores.length >= total ? 'SORTEO COMPLETO' : (ganadores.length < ((CFG && CFG.premios) ? CFG.premios.length : 3) ? 'SORTEAR ' + (CFG && CFG.premios ? CFG.premios[ganadores.length].toUpperCase() : 'PREMIO') : 'SORTEAR SUPLENTE');
+  const sig = siguienteOrden();
+  const nP = (CFG && CFG.premios) ? CFG.premios.length : 3;
+  $('btnSortear').disabled = !sig;
+  $('btnSortear').textContent = !sig ? 'SORTEO COMPLETO' : (sig <= nP ? 'SORTEAR ' + (CFG && CFG.premios ? CFG.premios[sig - 1].toUpperCase() : 'PREMIO') : 'SORTEAR SUPLENTE');
+  pintarRevelar();
   $('pubEstado').textContent = r.publicado ? '✅ Los ganadores ya están visibles en la web pública' : 'Los ganadores todavía NO se muestran en la web pública';
   $('btnPublicar').textContent = r.publicado ? '🙈 Ocultar ganadores de la web' : '📢 Publicar ganadores en la web';
   $('btnPublicar').dataset.pub = r.publicado ? '1' : '0';
@@ -748,19 +795,102 @@ function modal(html) {
   h.innerHTML = '<div class="modal"><div class="mbox">' + html + '<button class="btn" id="mCerrar">CONTINUAR</button></div></div>';
   $('mCerrar').onclick = () => { h.innerHTML = ''; };
 }
+/* ---------- bolillero animado ---------- */
+// g = ganador {premio, numero, usuario, nombre, sorteado}; reveal = true cuando el premio ya había sido sorteado antes (se muestra la fecha real)
+function animarBolillero(g, reveal) {
+  return new Promise(resolve => {
+    const host = $('modalHost');
+    const num = String(g.numero), dig = Math.max(4, num.length), fin = num.padStart(dig, '0');
+    const partes = String(g.premio || '').split(' · ');
+    const nombrePremio = partes[0] || 'Premio', monto = partes[1] || '';
+    host.innerHTML = '<div class="bol"><canvas id="bolCv"></canvas>' +
+      '<div class="b-pr">' + esc(nombrePremio) + '</div><div class="b-sub">' + (reveal ? 'Revelando al ganador' : 'Sorteando…') + '</div>' +
+      '<div class="reels">' + fin.split('').map(() => '<div class="reel">0</div>').join('') + '</div>' +
+      '<div class="b-card">' + (monto ? '<div class="m">' + esc(monto) + '</div>' : '') +
+      '<div class="w">' + esc(g.usuario) + '</div><div class="a">@' + esc(g.nombre) + '</div></div>' +
+      '<button class="btn" id="bolOk">CONTINUAR</button></div>';
+    const reels = [...host.querySelectorAll('.reel')], t0 = Date.now(), vivos = { n: reels.length };
+    reels.forEach((el, i) => {
+      const stop = t0 + 2600 + i * 1300;
+      (function loop() {
+        const falta = stop - Date.now();
+        if (falta <= 0) {
+          el.textContent = fin[i]; el.classList.add('fix');
+          if (--vivos.n === 0) setTimeout(final, 700);
+          return;
+        }
+        el.textContent = Math.floor(Math.random() * 10);
+        setTimeout(loop, falta < 1100 ? 60 + (1100 - falta) / 5 : 55);   // al final va frenando
+      })();
+    });
+    function final() {
+      host.querySelector('.b-sub').textContent = reveal ? '¡Ganador!' : '¡Tenemos ganador!';
+      host.querySelector('.b-card').classList.add('show'); const mm = host.querySelector('.b-card .m'); if (mm) ajustarMontoTarjeta(mm);
+      confeti(host.querySelector('#bolCv'));
+      setTimeout(() => host.querySelector('#bolOk').classList.add('show'), 1200);
+    }
+    $('bolOk').onclick = () => { host.innerHTML = ''; resolve(); };
+  });
+}
+function ajustarMontoTarjeta(el) {   // el monto ocupa todo el ancho disponible de la tarjeta
+  const max = el.parentElement.clientWidth - 16; let fs = 130;
+  el.style.fontSize = fs + 'px';
+  while (el.scrollWidth > max && fs > 24) { fs -= 3; el.style.fontSize = fs + 'px'; }
+}
+function mostrarResumen() {
+  const host = document.createElement('div'); host.className = 'resu';
+  const lista = [...ganadores].sort((a, b) => a.orden - b.orden);
+  host.innerHTML = '<div class="rbox"><div class="rt">🏆 Ganadores del sorteo 🏆</div>' + lista.map(g => {
+    const p = String(g.premio || '').split(' · ');
+    return '<div class="rg"><div class="rp">' + esc(p[0] || '') + '</div><span class="rm">' + esc(p[1] || '') + '</span><div class="rn">' + esc(g.usuario) + '</div><div class="ra">@' + esc(g.nombre) + '</div></div>';
+  }).join('') + '<button class="btn" id="resuOk">CERRAR</button></div>';
+  document.body.appendChild(host);
+  host.querySelectorAll('.rm').forEach(el => { const max = el.parentElement.clientWidth - 8; let fs = 64; el.style.fontSize = fs + 'px'; while (el.scrollWidth > max && fs > 24) { fs -= 2; el.style.fontSize = fs + 'px'; } });
+  requestAnimationFrame(() => host.classList.add('show'));
+  host.querySelector('#resuOk').onclick = () => host.remove();
+}
+function resumenSiTermino(vistos, nPremios) {   // 5 segundos después de la última tarjeta
+  if (ganadores.length >= nPremios && ganadores.every(g => vistos.has(g.orden))) setTimeout(mostrarResumen, 5000);
+}
+function confeti(cv) {
+  const ctx = cv.getContext('2d'); cv.width = cv.clientWidth; cv.height = cv.clientHeight;
+  const cols = ['#FFD84D', '#ff3fb0', '#ffffff', '#b57cff', '#ff5a6e', '#35d07a'], ps = [];
+  for (let i = 0; i < 130; i++) ps.push({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6, w: 6 + Math.random() * 7, h: 9 + Math.random() * 9, vy: 2.5 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3, r: Math.random() * 6, vr: -.2 + Math.random() * .4, c: cols[i % cols.length] });
+  const ini = Date.now();
+  (function f() {
+    if (!cv.isConnected || Date.now() - ini > 7000) return;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; if (p.y > cv.height + 20 && Date.now() - ini < 4500) { p.y = -20; p.x = Math.random() * cv.width; }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
+    requestAnimationFrame(f);
+  })();
+}
+const reveladosSesion = new Set();   // premios que ya se mostraron en pantalla en esta sesión
+function pintarRevelar() {
+  const box = $('revelarBox'); box.innerHTML = '';
+  if (siguienteOrden()) return;      // primero se sortea lo que falta; después se pueden revelar los ya sorteados antes
+  ganadores.filter(g => !reveladosSesion.has(g.orden)).sort((a, b) => b.orden - a.orden).slice(0, 1).forEach(g => {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = '🎬 REVELAR ' + String(g.premio).split(' · ')[0].toUpperCase();
+    b.onclick = async () => { b.disabled = true; reveladosSesion.add(g.orden); await animarBolillero(g, true); pintarRevelar(); resumenSiTermino(reveladosSesion, ((CFG && CFG.premios) ? CFG.premios.length : 3)); };
+    box.appendChild(b);
+  });
+}
 let sorteando = false;
 $('btnSortear').onclick = async () => {
   if (sorteando) return;
-  const orden = ganadores.length + 1;
+  const orden = siguienteOrden();
+  if (!orden) return;
   sorteando = true; $('btnSortear').disabled = true;
   try {
     const g = await api({ action: 'sortear', orden }, CLAVE_S);
     if (g.error) { toast(g.error, true); return; }
-    modal('<div class="pr">' + esc(g.premio) + '</div><div class="big">#' + n4(g.numero) + '</div><div class="who">' + esc(g.usuario) + '</div><div class="un">@' + esc(g.nombre) + '</div>');
+    reveladosSesion.add(g.orden);
+    await animarBolillero(g, false);
     const r = await api({ action: 'ganadores' }, CLAVE_S);
     if (!r.error) pintarGanadores(r);
+    resumenSiTermino(reveladosSesion, ((CFG && CFG.premios) ? CFG.premios.length : 3));
   } catch (e) { toast('Error de conexión, reintentá', true); }
-  finally { sorteando = false; if (ganadores.length) $('btnSortear').disabled = $('btnSortear').textContent === 'SORTEO COMPLETO'; else $('btnSortear').disabled = false; }
+  finally { sorteando = false; $('btnSortear').disabled = !siguienteOrden(); }
 };
 $('btnPublicar').onclick = async () => {
   const quiere = $('btnPublicar').dataset.pub === '1' ? '0' : '1';
