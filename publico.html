@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>Sorteo Navideño · Red Mayu</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Mountains+of+Christmas:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Mountains+of+Christmas:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--black:#12041f;--card:#151515;--line:#4a2a70;--red:#D61F8F;--red-light:#FF6AC8;--white:#F5F5F5;--gray:#a8a8a8;--gold:#f5c542;--green:#1f8a4c;--pine:#0e3b24}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -98,6 +98,18 @@ button:disabled{opacity:.5}
 .win .nn{font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:var(--red-light)}
 .foot{text-align:center;color:#777;font-size:11px;margin-top:20px}
 .hidden{display:none!important}
+.gvid{margin:0 0 16px;border-radius:16px;overflow:hidden;border:2px solid var(--red);box-shadow:0 0 24px rgba(214,31,143,.45);background:#000}
+.gvid video,.gvid iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+.gvid .vt{padding:8px;text-align:center;font-weight:800;font-size:12px;letter-spacing:1.5px;color:#fff;background:rgba(214,31,143,.35)}
+.gfin{text-align:center;padding:18px 10px 16px;margin-bottom:12px;border-radius:18px;border:1.5px solid rgba(255,255,255,.55);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(124,58,237,.45));box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.gfin.g1{border-color:#F5C542;box-shadow:0 0 26px rgba(245,197,66,.35)}
+.gfin .gp{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#FFD84D}
+.gfin .gm{display:block;margin:6px auto 4px;white-space:nowrap;font-family:'Inter',sans-serif;font-weight:900;color:#fff;-webkit-text-stroke:3px #5a0a45;paint-order:stroke fill;text-shadow:0 0 10px #ff3fb0,0 0 24px #ff3fb0,0 0 44px #D61F8F;line-height:1.05}
+.gfin .gn{font-family:'Inter',sans-serif;font-weight:900;font-size:clamp(20px,6vw,28px);color:#fff}
+.gfin .ga{margin-top:3px;font-size:12px;color:#d9c4f0}
+.gfin.sup{padding:10px;opacity:.85}
+.gfin.sup .gm{font-size:20px!important;-webkit-text-stroke:0;text-shadow:none}
+
 
 /* pinos al pie */
 .forest{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:2;pointer-events:none}
@@ -156,6 +168,7 @@ button:disabled{opacity:.5}
 
   <div class="card red hidden" id="gCard">
     <h2>🏆 Ganadores</h2>
+    <div id="gVideo"></div>
     <div id="gList"></div>
   </div>
 
@@ -186,6 +199,8 @@ button:disabled{opacity:.5}
 /* ============ CONFIGURACIÓN ============ */
 const API = 'https://script.google.com/macros/s/AKfycbwZyXM15HAlYoPVqb87htPXDTDTLMdFNq9F6ZREqKKt6_EeO46CkEMuz8yrgaRaFVgb/exec';   // la MISMA URL /exec de Apps Script
 const FECHA_SORTEO = '2026-12-24T18:00:00-03:00'; // 24 de diciembre, 18:00 hs (hora Argentina)
+/* VIDEO DEL SORTEO: pegá acá el link (YouTube, Google Drive) o la ruta del mp4 subido al repo (ej: 'sorteo.mp4'). Vacío = no se muestra */
+const VIDEO_SORTEO = '';
 /* ======================================= */
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -233,7 +248,7 @@ function tick() {
   $('cdM').textContent = p2(Math.floor(s % 3600 / 60));
   $('cdS').textContent = p2(s % 60);
 }
-tick(); const tm = setInterval(tick, 1000);
+const tm = setInterval(tick, 1000); tick();
 
 
 /* el monto se agranda hasta ocupar todo el ancho disponible del banner */
@@ -261,14 +276,47 @@ async function cargarConfig() {
 async function cargarStats() {
   try { const s = await api({ action: 'stats' }); if (s.total != null) $('cTotal').textContent = fmt(s.total); } catch (e) {}
 }
+function pintarVideo() {
+  const box = $('gVideo'); if (!box) return;
+  const v = (VIDEO_SORTEO || '').trim();
+  if (!v) { box.innerHTML = ''; return; }
+  if (box.dataset.v === v) return; box.dataset.v = v;
+  let h = '', m;
+  if ((m = v.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/))) h = '<iframe src="https://www.youtube.com/embed/' + m[1] + '" allow="accelerometer;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe>';
+  else if ((m = v.match(/drive\.google\.com\/file\/d\/([\w-]+)/))) h = '<iframe src="https://drive.google.com/file/d/' + m[1] + '/preview" allow="autoplay" allowfullscreen></iframe>';
+  else h = '<video src="' + esc(v) + '" controls playsinline preload="metadata"></video>';
+  box.innerHTML = '<div class="gvid">' + h + '<div class="vt">🎬 MIRÁ EL SORTEO COMPLETO</div></div>';
+}
+function ajustarMontoG(el) {
+  const box = el.parentElement; const max = box.clientWidth - 28; if (max <= 0) return;
+  let sz = 40; el.style.fontSize = sz + 'px';
+  for (let i = 0; i < 10; i++) { const w = el.scrollWidth; if (!w) return; const n = Math.max(24, Math.min(88, Math.floor(sz * max / w))); if (Math.abs(n - sz) < 1) break; sz = n; el.style.fontSize = sz + 'px'; }
+}
+function ajustarMontosG() { document.querySelectorAll('.gfin .gm').forEach(ajustarMontoG); }
 async function cargarGanadores() {
   try {
     const r = await api({ action: 'ganadoresPublicos' });
     if (!r.publicado || !r.lista.length) { $('gCard').classList.add('hidden'); return; }
     $('gCard').classList.remove('hidden');
-    $('gList').innerHTML = r.lista.map(g => '<div class="win' + (g.tipo === 'suplente' ? ' sup' : '') + '"><div><div class="p">' + esc(g.premio) + '</div><div class="u">@' + esc(g.usuario) + '</div></div><div class="nn">#' + n4(g.numero) + '</div></div>').join('');
+    pintarVideo();
+    const lst = r.lista.slice().sort((a, b) => {
+      const k = g => g.tipo === 'suplente' ? 100 + (parseInt(g.premio) || 0) : (parseInt(g.premio) || 99);
+      return k(a) - k(b);
+    });
+    $('gList').innerHTML = lst.map(g => {
+      const p = String(g.premio || ''), mm = p.match(/\$\s*[\d.,]+/), monto = mm ? mm[0].replace(/\s/g, '') : '';
+      const nn = parseInt(p) || 0, sup = g.tipo === 'suplente';
+      const etiqueta = sup ? p : (nn ? nn + '° PREMIO' : p);
+      return '<div class="gfin' + (sup ? ' sup' : '') + (nn === 1 && !sup ? ' g1' : '') + '"><div class="gp">' + esc(etiqueta) + '</div>' +
+        (monto ? '<b class="gm">' + esc(monto) + '</b>' : '') +
+        '<div class="gn">@' + esc(g.usuario) + '</div>' +
+        '<div class="ga">' + (g.agente ? esc(g.agente) + ' · ' : '') + 'N° ' + n4(g.numero) + '</div></div>';
+    }).join('');
+    ajustarMontosG();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarMontosG);
   } catch (e) {}
 }
+addEventListener('resize', ajustarMontosG);
 
 let buscando = false;
 async function buscar() {
